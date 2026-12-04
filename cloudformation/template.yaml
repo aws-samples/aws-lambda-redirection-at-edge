@@ -179,6 +179,9 @@ Resources:
     Type: 'AWS::Cognito::UserPool'
     Condition: DeployUICondition
     Properties:
+      # Only the admin user created by DeployFunction may sign in; self sign-up is disabled.
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
       AutoVerifiedAttributes:
         - email
       UserPoolName: Rule_Manager_UserPool
@@ -234,16 +237,19 @@ Resources:
           PolicyDocument:
             Version: 2012-10-17
             Statement:
+              # The UI only reads, lists versions of, and publishes the rules file.
               - Action:
-                  - 'mobileanalytics:PutEvents'
-                  - 'cognito-sync:*'
-                  - 'cognito-identity:*'
-                  - 's3:*'
-                Resource: '*'
+                  - 's3:GetObject'
+                  - 's3:GetObjectVersion'
+                  - 's3:PutObject'
+                Resource: !Sub 'arn:aws:s3:::${RuleBucket}/redirector.json'
                 Effect: Allow
               - Action:
-                  - 'lambda:InvokeFunction'
-                Resource: '*'
+                  - 's3:ListBucketVersions'
+                Resource: !Sub 'arn:aws:s3:::${RuleBucket}'
+                Condition:
+                  StringEquals:
+                    's3:prefix': 'redirector.json'
                 Effect: Allow
       AssumeRolePolicyDocument:
         Version: 2012-10-17
