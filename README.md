@@ -34,6 +34,10 @@ This would build the project and copy the assets into S3 bucket for deployment.Y
 
 4. Copy & paste this URL in your browser to start deploying the CloudFormation template.
 
+5. Sign in to the Rule Manager UI (the `UserInterface` stack output) as the `UserName` output. The temporary password is kept in AWS Secrets Manager and is never shown in stack outputs or logs. Retrieve it with the ARN from the `AdminPasswordSecret` output:
+```aws secretsmanager get-secret-value --secret-id <AdminPasswordSecret> --query SecretString --output text```
+You must set a new password at first sign-in.
+
 ## License
 
 This library is licensed under the MIT-0 License. See the LICENSE file.
